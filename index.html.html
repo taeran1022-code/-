@@ -254,12 +254,12 @@
   <span id="unread-total-badge" class="badge-count hidden">0</span>
 </button>
 
-<!-- Login Logs Modal -->
+<!-- Login Logs Modal (Admin Only) -->
 <div id="login-logs-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
   <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-4xl h-[82vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
     <div class="p-4 border-b border-[var(--line)] flex items-center justify-between bg-[var(--surface-2)] gap-2 flex-wrap">
       <div>
-        <h3 class="font-display text-xl">로그인 로그</h3>
+        <h3 class="font-display text-xl">로그인 로그 (관리자 전용)</h3>
         <p id="login-logs-meta" class="text-xs text-[var(--muted)]">Firestore + 로컬 백업 기록</p>
       </div>
       <div class="flex items-center gap-2">
@@ -385,7 +385,7 @@
 <div id="profile-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
   <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
     <button type="button" id="profile-modal-close" class="absolute top-4 right-4 text-[var(--muted)] hover:text-[var(--fg)] p-1 text-lg">✕</button>
-    
+
     <div class="mb-5">
       <h3 class="font-display text-2xl">프로필 수정</h3>
       <p class="text-xs text-[var(--muted)] mt-1">커뮤니티에서 표시될 닉네임과 아바타 사진을 자유롭게 설정해보세요.</p>
@@ -462,6 +462,9 @@
   const getPublicColl = (colName) => db ? collection(db, ...PUBLIC_DATA_PATH, colName) : null;
   const getPublicDoc = (colName, docId) => db ? doc(db, ...PUBLIC_DATA_PATH, colName, docId) : null;
 
+  // 여기에 관리자(본인) 이메일을 입력하세요.
+  const ADMIN_EMAILS = ['wgywiqio19000@gmail.com'];
+
   const CATS = [{ id: '자유' }, { id: '질문' }, { id: '정보' }, { id: '판매' }];
   const CAT_IDS = CATS.map(c => c.id);
   const AVATAR_COLORS = ['#B3362A', '#1B7F5F', '#5D7480', '#D97706', '#2563EB', '#7C3AED', '#DB2777', '#059669'];
@@ -490,7 +493,7 @@
     user: null,
     customSessionUser: getSavedSession(),
     profileMap: getLocalData('apblm_profile_map', {}),
-    loginLogs: getLocalData(localLoginLogsKey, []),
+    loginLogs: [],
     logFilter: 'all',
     logQuery: '',
     posts: [],
@@ -513,6 +516,13 @@
     selectedColor: '#B3362A',
     customAvatarDataUrl: null
   };
+
+  let unsubLoginLogs = null;
+
+  function isAdmin() {
+    const email = (state.customSessionUser?.email || '').trim().toLowerCase();
+    return !!email && ADMIN_EMAILS.map(e => e.trim().toLowerCase()).includes(email);
+  }
 
   async function ensureFirebaseAuth() {
     if (!useOnlineFirebase || !auth) return null;
@@ -557,7 +567,7 @@
     const authUser = await ensureFirebaseAuth().catch(() => null);
     const entry = {
       id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      status, // 'success' | 'failed' | 'signup' | 'logout' | 'session_restore'
+      status,
       uid: uid || null,
       email: email || '',
       maskedEmail: maskEmail(email),
@@ -573,7 +583,7 @@
     const backup = [entry, ...getLocalData(localLoginLogsKey, [])].slice(0, 300);
     setLocalData(localLoginLogsKey, backup);
 
-    if (!state.loginLogs.some(l => l.id === entry.id)) {
+    if (isAdmin() && !state.loginLogs.some(l => l.id === entry.id)) {
       state.loginLogs = [entry, ...state.loginLogs];
     }
 
@@ -584,7 +594,10 @@
         console.warn('Firestore login_logs 기록 실패 (로컬 백업 유지):', err);
       }
     }
-    renderLoginLogsModal();
+    if (isAdmin()) {
+      renderAuthBar();
+      renderLoginLogsModal();
+    }
   }
 
   const IC = {
@@ -665,6 +678,10 @@
   function skel() { return h('div', { class: 'skel' }, h('i'), h('i'), h('i')); }
 
   function openLoginLogsModal() {
+    if (!isAdmin()) {
+      say('관리자만 접근할 수 있습니다.');
+      return;
+    }
     $('login-logs-modal')?.classList.remove('hidden');
     renderLoginLogsModal();
   }
@@ -672,7 +689,7 @@
   function renderLoginLogsModal() {
     const tbody = $('login-logs-tbody');
     const meta = $('login-logs-meta');
-    if (!tbody) return;
+    if (!tbody || !isAdmin()) return;
 
     const merged = new Map();
     [...getLocalData(localLoginLogsKey, []), ...state.loginLogs].forEach(item => {
@@ -730,6 +747,7 @@
     $('login-logs-filter')?.addEventListener('change', (e) => { state.logFilter = e.target.value; renderLoginLogsModal(); });
     $('login-logs-search')?.addEventListener('input', (e) => { state.logQuery = e.target.value; renderLoginLogsModal(); });
     $('login-logs-export')?.addEventListener('click', () => {
+      if (!isAdmin()) return;
       const blob = new Blob([JSON.stringify(state.loginLogs, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -768,11 +786,13 @@
     const isLogged = !!state.customSessionUser;
     const floatBtn = $('floating-chat-btn');
 
-    const logsBtn = h('button', {
-      type: 'button',
-      class: 'btn-secondary text-xs px-3 py-1.5',
-      on: { click: openLoginLogsModal }
-    }, `로그인 로그 (${state.loginLogs.length})`);
+    const logsBtn = isAdmin()
+      ? h('button', {
+          type: 'button',
+          class: 'btn-secondary text-xs px-3 py-1.5',
+          on: { click: openLoginLogsModal }
+        }, `로그인 로그 (${state.loginLogs.length})`)
+      : null;
 
     if (isLogged && currentUid) {
       if (floatBtn) floatBtn.classList.remove('hidden');
@@ -800,6 +820,8 @@
                 const prevUser = state.customSessionUser;
                 state.customSessionUser = null;
                 setSavedSession(null);
+                $('login-logs-modal')?.classList.add('hidden');
+                syncLoginLogsSubscription();
                 await recordLoginLog({
                   status: 'logout',
                   uid: prevUser?.uid || null,
@@ -1274,6 +1296,27 @@
     });
   }
 
+  function syncLoginLogsSubscription() {
+    if (!useOnlineFirebase || !db) return;
+    if (isAdmin()) {
+      if (!unsubLoginLogs) {
+        unsubLoginLogs = onSnapshot(getPublicColl('login_logs'), snap => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          state.loginLogs = list;
+          renderAuthBar();
+          renderLoginLogsModal();
+        }, err => console.warn(err));
+      }
+    } else {
+      if (unsubLoginLogs) {
+        unsubLoginLogs();
+        unsubLoginLogs = null;
+      }
+      state.loginLogs = [];
+    }
+  }
+
   function setupRealtimeListeners() {
     if (!useOnlineFirebase || !db) return;
     const bind = (col, setter) => onSnapshot(getPublicColl(col), snap => {
@@ -1286,12 +1329,7 @@
       state.profileMap = map; render();
     }, err => console.warn(err));
 
-    onSnapshot(getPublicColl('login_logs'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.loginLogs = list;
-      renderAuthBar();
-      renderLoginLogsModal();
-    }, err => console.warn(err));
+    syncLoginLogsSubscription();
 
     bind('posts', list => { state.posts = list; state.postsLoaded = true; });
     bind('comments', list => { state.comments = list; });
@@ -1339,6 +1377,7 @@
         saveCustomUser(newUser);
         state.customSessionUser = newUser;
         setSavedSession(newUser);
+        syncLoginLogsSubscription();
         await syncUserProfile(uid, displayName, avatarFor(displayName));
         await recordLoginLog({ status: 'signup', uid, email, displayName, reason: '회원가입 및 자동 로그인' });
         say('회원가입이 완료되어 로그인되었습니다!');
@@ -1353,6 +1392,7 @@
         }
         state.customSessionUser = found;
         setSavedSession(found);
+        syncLoginLogsSubscription();
         await syncUserProfile(found.uid, found.displayName, avatarFor(found.displayName));
         await recordLoginLog({ status: 'success', uid: found.uid, email: found.email, displayName: found.displayName, reason: '로그인 성공' });
         say('로그인되었습니다.');
