@@ -1192,38 +1192,42 @@
       let displayList = Array.from(new Set(myFriends.map(f => f.user1 === myUid ? f.user2 : f.user1)));
       const q = state.friendSearchQuery.trim().toLowerCase();
       if (q) displayList = displayList.filter(uid => getUserInfo(uid).name.toLowerCase().includes(q));
-      sidebarList.replaceChildren(
-        displayList.length === 0
-          ? h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, q ? '검색 결과가 없습니다.' : '아직 추가된 친구가 없습니다. 게시글의 작성자 옆 [친구추가] 버튼을 눌러보세요!')
-          : displayList.map(fUid => {
-              const info = getUserInfo(fUid);
-              return h('div', {
-                class: `p-3 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--surface-2)] transition-colors ${state.activeChatPartnerId === fUid ? 'bg-[var(--surface-2)] font-bold' : ''}`,
-                on: { click: () => { state.activeChatPartnerId = fUid; renderFriendsAndChatHub(); } }
-              },
-                h('img', { class: 'w-8 h-8 rounded-full object-cover shadow-sm', src: info.avatarUrl }),
-                h('div', { class: 'min-w-0 flex-1' },
-                  h('p', { class: 'text-xs truncate font-medium' }, info.name),
-                  h('p', { class: 'text-[10px] text-[var(--muted)] truncate' }, '클릭하여 대화하기')
-                )
-              );
-            })
-      );
+      if (displayList.length === 0) {
+        sidebarList.replaceChildren(
+          h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, q ? '검색 결과가 없습니다.' : '아직 추가된 친구가 없습니다. 게시글의 작성자 옆 [친구추가] 버튼을 눌러보세요!')
+        );
+      } else {
+        sidebarList.replaceChildren(...displayList.map(fUid => {
+          const info = getUserInfo(fUid);
+          return h('div', {
+            class: `p-3 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--surface-2)] transition-colors ${state.activeChatPartnerId === fUid ? 'bg-[var(--surface-2)] font-bold' : ''}`,
+            on: { click: () => { state.activeChatPartnerId = fUid; renderFriendsAndChatHub(); } }
+          },
+            h('img', { class: 'w-8 h-8 rounded-full object-cover shadow-sm', src: info.avatarUrl }),
+            h('div', { class: 'min-w-0 flex-1' },
+              h('p', { class: 'text-xs truncate font-medium' }, info.name),
+              h('p', { class: 'text-[10px] text-[var(--muted)] truncate' }, '클릭하여 대화하기')
+            )
+          );
+        }));
+      }
     } else {
-      sidebarList.replaceChildren(
-        incomingReqs.length === 0
-          ? h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, '받은 친구 신청이 없습니다.')
-          : incomingReqs.map(req => {
-              const info = getUserInfo(req.fromUid);
-              return h('div', { class: 'p-3 flex flex-col gap-2' },
-                h('div', { class: 'flex items-center gap-2' }, h('img', { class: 'w-7 h-7 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'text-xs font-medium truncate' }, info.name)),
-                h('div', { class: 'flex gap-1.5 justify-end' },
-                  h('button', { type: 'button', class: 'btn text-[11px] px-2.5 py-1', on: { click: () => acceptFriendRequest(req.id, req.fromUid) } }, '승인'),
-                  h('button', { type: 'button', class: 'btn-secondary text-[11px] px-2.5 py-1', on: { click: () => rejectFriendRequest(req.id) } }, '거절')
-                )
-              );
-            })
-      );
+      if (incomingReqs.length === 0) {
+        sidebarList.replaceChildren(
+          h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, '받은 친구 신청이 없습니다.')
+        );
+      } else {
+        sidebarList.replaceChildren(...incomingReqs.map(req => {
+          const info = getUserInfo(req.fromUid);
+          return h('div', { class: 'p-3 flex flex-col gap-2' },
+            h('div', { class: 'flex items-center gap-2' }, h('img', { class: 'w-7 h-7 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'text-xs font-medium truncate' }, info.name)),
+            h('div', { class: 'flex gap-1.5 justify-end' },
+              h('button', { type: 'button', class: 'btn text-[11px] px-2.5 py-1', on: { click: () => acceptFriendRequest(req.id, req.fromUid) } }, '승인'),
+              h('button', { type: 'button', class: 'btn-secondary text-[11px] px-2.5 py-1', on: { click: () => rejectFriendRequest(req.id) } }, '거절')
+            )
+          );
+        }));
+      }
     }
     renderActiveChatWindow();
   }
@@ -1237,32 +1241,36 @@
       let displayList = Array.from(new Set(myFriends.map(f => f.user1 === myUid ? f.user2 : f.user1)));
       const q = state.friendSearchQuery.trim().toLowerCase();
       if (q) displayList = displayList.filter(uid => getUserInfo(uid).name.toLowerCase().includes(q));
-      listEl.replaceChildren(
-        displayList.length === 0
-          ? h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '친구 목록이 비어있습니다.')
-          : displayList.map(fUid => {
-              const info = getUserInfo(fUid);
-              return h('div', { class: 'p-2 flex items-center justify-between gap-2 hover:bg-[var(--surface-2)] cursor-pointer transition-colors', on: { click: () => startDirectChat(fUid) } },
-                h('div', { class: 'flex items-center gap-2 min-w-0' }, h('img', { class: 'w-6 h-6 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'truncate font-medium text-xs' }, info.name)),
-                h('span', { class: 'text-[10px] bg-[var(--surface-2)] border border-[var(--line)] text-[var(--accent)] px-1.5 py-0.5 rounded-full' }, '채팅')
-              );
-            })
-      );
+      if (displayList.length === 0) {
+        listEl.replaceChildren(
+          h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '친구 목록이 비어있습니다.')
+        );
+      } else {
+        listEl.replaceChildren(...displayList.map(fUid => {
+          const info = getUserInfo(fUid);
+          return h('div', { class: 'p-2 flex items-center justify-between gap-2 hover:bg-[var(--surface-2)] cursor-pointer transition-colors', on: { click: () => startDirectChat(fUid) } },
+            h('div', { class: 'flex items-center gap-2 min-w-0' }, h('img', { class: 'w-6 h-6 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'truncate font-medium text-xs' }, info.name)),
+            h('span', { class: 'text-[10px] bg-[var(--surface-2)] border border-[var(--line)] text-[var(--accent)] px-1.5 py-0.5 rounded-full' }, '채팅')
+          );
+        }));
+      }
     } else {
-      listEl.replaceChildren(
-        incomingReqs.length === 0
-          ? h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '신청이 없습니다.')
-          : incomingReqs.map(req => {
-              const info = getUserInfo(req.fromUid);
-              return h('div', { class: 'p-2 flex items-center justify-between gap-1' },
-                h('div', { class: 'flex items-center gap-1.5 min-w-0' }, h('img', { class: 'w-5 h-5 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'truncate text-xs' }, info.name)),
-                h('div', { class: 'flex gap-1 flex-shrink-0' },
-                  h('button', { type: 'button', class: 'btn text-[10px] px-1.5 py-0.5', on: { click: () => acceptFriendRequest(req.id, req.fromUid) } }, '승인'),
-                  h('button', { type: 'button', class: 'btn-secondary text-[10px] px-1.5 py-0.5', on: { click: () => rejectFriendRequest(req.id) } }, '✕')
-                )
-              );
-            })
-      );
+      if (incomingReqs.length === 0) {
+        listEl.replaceChildren(
+          h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '신청이 없습니다.')
+        );
+      } else {
+        listEl.replaceChildren(...incomingReqs.map(req => {
+          const info = getUserInfo(req.fromUid);
+          return h('div', { class: 'p-2 flex items-center justify-between gap-1' },
+            h('div', { class: 'flex items-center gap-1.5 min-w-0' }, h('img', { class: 'w-5 h-5 rounded-full object-cover', src: info.avatarUrl }), h('span', { class: 'truncate text-xs' }, info.name)),
+            h('div', { class: 'flex gap-1 flex-shrink-0' },
+              h('button', { type: 'button', class: 'btn text-[10px] px-1.5 py-0.5', on: { click: () => acceptFriendRequest(req.id, req.fromUid) } }, '승인'),
+              h('button', { type: 'button', class: 'btn-secondary text-[10px] px-1.5 py-0.5', on: { click: () => rejectFriendRequest(req.id) } }, '✕')
+            )
+          );
+        }));
+      }
     }
   }
 
@@ -1367,11 +1375,13 @@
       ? ((d.likeBy[b.id] || 0) - (d.likeBy[a.id] || 0)) || ((b.createdAt || 0) - (a.createdAt || 0))
       : (b.createdAt || 0) - (a.createdAt || 0));
 
-    container.replaceChildren(
-      posts.length === 0
-        ? h('div', { class: 'text-center py-12 bg-[var(--surface)] rounded-xl border border-[var(--line)] text-[var(--muted)]' }, q ? '검색된 게시글이 없습니다.' : '게시글이 아직 없습니다. 첫 글을 남겨보세요!')
-        : posts.map(p => postCard(p, d))
-    );
+    if (posts.length === 0) {
+      container.replaceChildren(
+        h('div', { class: 'text-center py-12 bg-[var(--surface)] rounded-xl border border-[var(--line)] text-[var(--muted)]' }, q ? '검색된 게시글이 없습니다.' : '게시글이 아직 없습니다. 첫 글을 남겨보세요!')
+      );
+    } else {
+      container.replaceChildren(...posts.map(p => postCard(p, d)));
+    }
   }
 
   function postCard(p, d) {
