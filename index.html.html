@@ -1016,7 +1016,7 @@
       const activeUid = activeUser ? activeUser.uid : 'anon';
       const existing = state.likes.find(l => l.postId === postId && ((l.userId === activeUid) || (l.authorId === activeUid) || (l.customUserId === myUid)));
       if (existing) {
-        if (useOnlineFirebase && db) await deleteDoc(getPublicDoc('likes', existing.id));
+        if (useOnlineFirebase && db) await deleteDoc(getPublicDoc('likes', existing.docId || existing.id));
         else state.likes = state.likes.filter(l => l.id !== existing.id);
       } else {
         const likeData = { id: 'like_' + Date.now(), postId, authorId: activeUid, userId: activeUid, customUserId: myUid, createdAt: Date.now() };
@@ -1030,30 +1030,60 @@
   async function toggleCommentLike(commentId) {
     const myUid = getCurrentUserUid();
     if (!myUid) { openAuthModal('login'); return; }
-    try {
-      const activeUser = await ensureFirebaseAuth();
-      const activeUid = activeUser ? activeUser.uid : 'anon';
-      const existing = state.commentLikes.find(l =>
-        l.commentId === commentId &&
-        ((l.userId === activeUid) || (l.authorId === activeUid) || (l.customUserId === myUid))
-      );
-      if (existing) {
-        if (useOnlineFirebase && db) await deleteDoc(getPublicDoc('commentLikes', existing.id));
-        else state.commentLikes = state.commentLikes.filter(l => l.id !== existing.id);
-      } else {
-        const likeData = {
-          id: 'clike_' + Date.now(),
-          commentId,
-          authorId: activeUid,
-          userId: activeUid,
-          customUserId: myUid,
-          createdAt: Date.now()
-        };
-        if (useOnlineFirebase && db) await addDoc(getPublicColl('commentLikes'), likeData);
-        else state.commentLikes.push(likeData);
-      }
+
+    const activeUser = await ensureFirebaseAuth().catch(() => null);
+    const activeUid = activeUser ? activeUser.uid : 'anon';
+
+    const isMatch = (l) =>
+      l.commentId === commentId &&
+      (l.customUserId === myUid || l.userId === activeUid || l.authorId === activeUid);
+
+    const existingList = state.commentLikes.filter(isMatch);
+    const prevLikes = [...state.commentLikes];
+
+    if (existingList.length > 0) {
+      state.commentLikes = state.commentLikes.filter(l => !isMatch(l));
       render();
-    } catch (err) { console.error(err); say('댓글 좋아요 처리 중 오류가 발생했습니다.'); }
+      if (useOnlineFirebase && db) {
+        try {
+          await Promise.all(
+            existingList
+              .map(l => l.docId || (!String(l.id || '').startsWith('clike_') ? l.id : null))
+              .filter(Boolean)
+              .map(docId => deleteDoc(getPublicDoc('commentLikes', docId)))
+          );
+        } catch (err) {
+          console.error('댓글 좋아요 취소 실패:', err);
+          state.commentLikes = prevLikes;
+          say(`댓글 좋아요 취소 실패 (${err.code || '권한 오류'})`);
+          render();
+        }
+      }
+    } else {
+      const tempId = 'clike_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const likeData = {
+        id: tempId,
+        commentId,
+        authorId: activeUid,
+        userId: activeUid,
+        customUserId: myUid,
+        createdAt: Date.now()
+      };
+      state.commentLikes = [...state.commentLikes, likeData];
+      render();
+
+      if (useOnlineFirebase && db) {
+        try {
+          const ref = await addDoc(getPublicColl('commentLikes'), likeData);
+          state.commentLikes = state.commentLikes.map(l => l.id === tempId ? { ...l, docId: ref.id } : l);
+        } catch (err) {
+          console.error('댓글 좋아요 저장 실패:', err);
+          state.commentLikes = prevLikes;
+          say(`댓글 좋아요 저장 실패 (${err.code || '권한 오류'}) — Firestore Rules 확인`);
+          render();
+        }
+      }
+    }
   }
 
   async function sendComment(postId) {
@@ -1076,7 +1106,9 @@
   }
 
   async function deleteComment(commentId) {
-    try { if (useOnlineFirebase && db) deleteDoc(getPublicDoc('comments', commentId)).catch(e => console.warn(e)); }
+    const target = state.comments.find(c => c.id === commentId);
+    const docId = target?.docId || commentId;
+    try { if (useOnlineFirebase && db) deleteDoc(getPublicDoc('comments', docId)).catch(e => console.warn(e)); }
     finally { state.comments = state.comments.filter(c => c.id !== commentId); say('댓글이 삭제되었습니다.'); render(); }
   }
 
@@ -1726,9 +1758,14 @@
               h('button', {
                 type: 'button',
                 class: 'act like mt-1',
-                style: 'min-height:28px; padding:0 6px; font-size:12px;',
+                style: 'min-height:28px; padding:0 6px; font-size:12px; position:relative; z-index:2;',
                 'aria-pressed': String(cLiked),
-                on: { click: () => toggleCommentLike(c.id) }
+                on: {
+                  click: (e) => {
+                    e.stopPropagation();
+                    toggleCommentLike(c.id);
+                  }
+                }
               }, icon('heart'), h('span', null, String(cLikes.length)))
             ),
             isCmtMine ? h('button', { type: 'button', class: 'text-xs text-[var(--muted)] hover:text-red-500 p-1', on: { click: () => deleteComment(c.id) } }, '삭제') : null
@@ -1889,42 +1926,42 @@
     }, handleErr('profiles'));
 
     onSnapshot(getPublicColl('posts'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.posts = list; state.postsLoaded = true; scheduleRender();
     }, handleErr('posts'));
 
     onSnapshot(getPublicColl('comments'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.comments = list; scheduleRender();
     }, handleErr('comments'));
 
     onSnapshot(getPublicColl('likes'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.likes = list; scheduleRender();
     }, handleErr('likes'));
 
     onSnapshot(getPublicColl('commentLikes'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.commentLikes = list; scheduleRender();
     }, handleErr('commentLikes'));
 
     onSnapshot(getPublicColl('friends'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.friends = list; scheduleRender();
     }, handleErr('friends'));
 
     onSnapshot(getPublicColl('friendRequests'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.friendRequests = list; scheduleRender();
     }, handleErr('friendRequests'));
 
     onSnapshot(getPublicColl('messages'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.messages = list; scheduleRender();
     }, handleErr('messages'));
 
     onSnapshot(getPublicColl('rooms'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.rooms = list;
       if (location.hash.startsWith('#room=') && state.customSessionUser) {
         const code = location.hash.replace('#room=', '').trim().toUpperCase();
@@ -1938,7 +1975,7 @@
     }, handleErr('rooms'));
 
     onSnapshot(getPublicColl('roomMessages'), snap => {
-      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      const list = []; snap.forEach(d => list.push({ docId: d.id, ...d.data(), id: d.id }));
       state.roomMessages = list; scheduleRender();
     }, handleErr('roomMessages'));
 
