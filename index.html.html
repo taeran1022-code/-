@@ -61,24 +61,20 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
 
-  /* Header */
   .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 20px; }
   .brand h1 { margin: 0; font: 400 clamp(30px, 6vw, 42px)/1.1 var(--font-display); letter-spacing: -0.01em; }
 
-  /* Layout */
   .layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
   @media (min-width: 780px) {
     .layout { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; }
   }
   main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 
-  /* Left Sidebar Navigation */
   .sidebar-container { display: flex; flex-direction: column; gap: 16px; }
   @media (min-width: 780px) {
     .sidebar-container { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 4px; }
   }
 
-  /* Board list */
   .boards { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0; list-style: none; padding-left: 0; }
   .boards li { flex: none; }
   .board-btn {
@@ -96,7 +92,6 @@
     .board-btn:hover:not([aria-current="true"]) { background: var(--surface-2); }
   }
 
-  /* Left Sidebar Chat & Friends Section */
   .sidebar-chat-box {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -106,7 +101,6 @@
     flex-direction: column;
   }
 
-  /* Guide and banners */
   .guide { border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; }
   .guide h2 { margin: 0 0 6px; font: 400 17px/1.3 var(--font-display); }
   .guide ul { margin: 0; padding-left: 18px; color: var(--muted); }
@@ -115,7 +109,6 @@
   .announce p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
   .notice { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
 
-  /* Composer */
   .composer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .field {
     width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
@@ -134,7 +127,6 @@
   }
   .btn-secondary:hover { background: var(--line); }
 
-  /* Toolbar */
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .search { position: relative; flex: 1 1 200px; min-width: 0; }
   .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -143,7 +135,6 @@
   .seg button { background: transparent; border: 0; padding: 7px 14px; font-size: 14px; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); font-weight: 700; }
 
-  /* Feed */
   #feed { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .post { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 10px; min-width: 0; }
   .chip { font: 400 13px/1.5 var(--font-display); letter-spacing: 0.02em; background: var(--accent-soft); color: var(--accent-ink); padding: 1px 10px; border-radius: 999px; }
@@ -167,11 +158,9 @@
   .cmt .meta { font-size: 13px; color: var(--muted); }
   .cmt .meta b { color: var(--fg); font-weight: 500; margin-right: 6px; }
 
-  /* Skeleton */
   .skel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .skel i { display: block; height: 14px; border-radius: 6px; background: var(--surface-2); }
 
-  /* Chat & Friends Floating Widget */
   .chat-widget-btn {
     position: fixed; bottom: 24px; right: 24px; z-index: 40;
     background: var(--accent); color: var(--accent-fg);
@@ -215,16 +204,18 @@
 
         <div class="flex border-b border-[var(--line)] text-xs font-bold text-center bg-[var(--surface)]">
           <button type="button" id="side-tab-friends" class="flex-1 py-2 border-b-2 border-[var(--accent)] text-[var(--accent)]">친구</button>
+          <button type="button" id="side-tab-rooms" class="flex-1 py-2 border-b-2 border-transparent text-[var(--muted)]">단톡방</button>
           <button type="button" id="side-tab-requests" class="flex-1 py-2 border-b-2 border-transparent text-[var(--muted)] relative">
             신청 <span id="side-req-badge" class="text-[9px] bg-red-500 text-white rounded-full px-1 ml-0.5 hidden">0</span>
           </button>
         </div>
 
-        <div class="p-2 border-b border-[var(--line)]">
-          <input id="side-friend-search" type="search" class="field text-xs py-1" placeholder="친구 닉네임 검색">
+        <div class="p-2 border-b border-[var(--line)] flex gap-1.5">
+          <input id="side-friend-search" type="search" class="field text-xs py-1 flex-1" placeholder="검색...">
+          <button type="button" id="side-create-room-btn" class="btn text-[10px] px-2 py-1 whitespace-nowrap hidden">+ 방</button>
         </div>
 
-        <div id="side-chat-list" class="max-h-[220px] overflow-y-auto divide-y divide-[var(--line)] text-xs"></div>
+        <div id="side-chat-list" class="max-h-[240px] overflow-y-auto divide-y divide-[var(--line)] text-xs"></div>
       </div>
     </aside>
 
@@ -267,7 +258,7 @@
 <!-- Floating Friends & Chat Launcher Button (Mobile only) -->
 <button id="floating-chat-btn" class="chat-widget-btn md:hidden hidden" type="button">
   <span>💬</span>
-  <span>친구 & 채팅</span>
+  <span>채팅 & 단톡방</span>
   <span id="unread-total-badge" class="badge-count hidden">0</span>
 </button>
 
@@ -315,43 +306,56 @@
   </div>
 </div>
 
-<!-- Friends & Chat Hub Modal -->
+<!-- Friends, Rooms & Chat Hub Modal -->
 <div id="friends-chat-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-  <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-2xl h-[85vh] max-h-[680px] rounded-2xl flex flex-col shadow-2xl relative overflow-hidden">
-    <div class="p-4 border-b border-[var(--line)] flex items-center justify-between bg-[var(--surface-2)]">
+  <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-4xl h-[86vh] max-h-[720px] rounded-2xl flex flex-col shadow-2xl relative overflow-hidden">
+    <div class="p-3.5 border-b border-[var(--line)] flex items-center justify-between bg-[var(--surface-2)] gap-2">
       <div class="flex items-center gap-2">
-        <h3 class="font-display text-xl">친구 & 메신저</h3>
+        <h3 class="font-display text-xl">친구 & 단톡방 메신저</h3>
       </div>
-      <button type="button" id="chat-hub-close" class="text-[var(--muted)] hover:text-[var(--fg)] p-1 text-lg">✕</button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="hub-join-code-btn" class="btn-secondary text-xs px-3 py-1.5">코드로 입장</button>
+        <button type="button" id="hub-create-room-btn" class="btn text-xs px-3 py-1.5">+ 방 만들기</button>
+        <button type="button" id="chat-hub-close" class="text-[var(--muted)] hover:text-[var(--fg)] p-1 text-lg">✕</button>
+      </div>
     </div>
 
     <div class="flex-1 flex overflow-hidden">
-      <div class="w-1/3 min-w-[200px] border-r border-[var(--line)] flex flex-col bg-[var(--surface)]">
+      <!-- Left Sidebar -->
+      <div class="w-1/3 min-w-[210px] max-w-[270px] border-r border-[var(--line)] flex flex-col bg-[var(--surface)]">
         <div class="flex border-b border-[var(--line)] text-xs font-bold text-center">
-          <button type="button" id="tab-friends-btn" class="flex-1 py-2.5 border-b-2 border-[var(--accent)] text-[var(--accent)]">친구 목록</button>
+          <button type="button" id="tab-friends-btn" class="flex-1 py-2.5 border-b-2 border-[var(--accent)] text-[var(--accent)]">친구</button>
+          <button type="button" id="tab-rooms-btn" class="flex-1 py-2.5 border-b-2 border-transparent text-[var(--muted)]">단톡방</button>
           <button type="button" id="tab-requests-btn" class="flex-1 py-2.5 border-b-2 border-transparent text-[var(--muted)] relative">
             신청 <span id="req-count-badge" class="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 ml-0.5 hidden">0</span>
           </button>
         </div>
 
         <div id="friend-search-box" class="p-2 border-b border-[var(--line)]">
-          <input id="friend-search-input" type="search" class="field text-xs py-1.5" placeholder="닉네임으로 친구검색">
+          <input id="friend-search-input" type="search" class="field text-xs py-1.5" placeholder="닉네임/방 이름 검색">
         </div>
 
         <div id="chat-sidebar-list" class="flex-1 overflow-y-auto divide-y divide-[var(--line)]"></div>
       </div>
 
-      <div class="flex-1 flex flex-col bg-[var(--bg)]">
-        <div id="chat-partner-header" class="p-3 border-b border-[var(--line)] bg-[var(--surface)] flex items-center justify-between">
+      <!-- Right Chat Pane -->
+      <div class="flex-1 flex flex-col bg-[var(--bg)] min-w-0">
+        <div id="chat-partner-header" class="p-3 border-b border-[var(--line)] bg-[var(--surface)] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs text-[var(--muted)]">대화 상대를 선택해주세요</span>
+            <span class="text-xs text-[var(--muted)]">대화 상대나 단톡방을 선택해주세요</span>
           </div>
         </div>
 
+        <div id="room-pinned-bar" class="px-3.5 py-2 border-b border-[var(--line)] bg-[var(--accent-soft)] text-[var(--accent-ink)] text-xs flex items-center justify-between gap-2 hidden"></div>
+
         <div id="chat-messages-box" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col">
           <div class="text-center text-xs text-[var(--muted)] my-auto">
-            👈 왼쪽 목록에서 친구를 선택하여 채팅을 시작해보세요!
+            👈 왼쪽 목록에서 친구 또는 단톡방을 선택하여 채팅을 시작해보세요!
           </div>
+        </div>
+
+        <div id="chat-readonly-bar" class="px-3.5 py-2.5 border-t border-[var(--line)] bg-[var(--surface-2)] text-center text-xs text-[var(--muted)] hidden">
+          이 채널은 방장만 메시지를 작성할 수 있는 공지 채널입니다.
         </div>
 
         <form id="chat-send-form" class="p-2.5 border-t border-[var(--line)] bg-[var(--surface)] flex gap-2 hidden">
@@ -360,6 +364,54 @@
         </form>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Create Room Modal -->
+<div id="create-room-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+  <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+    <button type="button" id="create-room-close" class="absolute top-4 right-4 text-[var(--muted)] hover:text-[var(--fg)] p-1 text-lg">✕</button>
+    <h3 class="font-display text-2xl mb-1">새 단톡방 / 채널 만들기</h3>
+    <p class="text-xs text-[var(--muted)] mb-4">텔레그램처럼 방을 만들고 초대 코드로 멤버를 모을 수 있습니다.</p>
+
+    <form id="create-room-form" class="space-y-3">
+      <div>
+        <label class="block text-xs text-[var(--muted)] mb-1" for="room-name-input">방 이름</label>
+        <input id="room-name-input" class="field text-sm" type="text" required maxlength="30" placeholder="예: 스크립트 정보방">
+      </div>
+      <div>
+        <label class="block text-xs text-[var(--muted)] mb-1" for="room-desc-input">한 줄 소개</label>
+        <input id="room-desc-input" class="field text-sm" type="text" maxlength="80" placeholder="방 주제나 규칙을 간단히 적어주세요">
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1" for="room-type-input">방 유형</label>
+          <select id="room-type-input" class="field text-sm w-full">
+            <option value="group">단톡방 (모두 대화)</option>
+            <option value="channel">공지채널 (방장만 작성)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1" for="room-visibility-input">공개 여부</label>
+          <select id="room-visibility-input" class="field text-sm w-full">
+            <option value="public">공개 (목록 노출)</option>
+            <option value="private">비공개 (초대코드 입장)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="create-room-cancel" class="btn-secondary text-xs px-4 py-2">취소</button>
+        <button type="submit" class="btn text-xs px-4 py-2">방 생성하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Room Info & Admin Modal -->
+<div id="room-info-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+  <div class="bg-[var(--surface)] border border-[var(--line)] w-full max-w-md rounded-2xl p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+    <button type="button" id="room-info-close" class="absolute top-4 right-4 text-[var(--muted)] hover:text-[var(--fg)] p-1 text-lg">✕</button>
+    <div id="room-info-content" class="overflow-y-auto space-y-4"></div>
   </div>
 </div>
 
@@ -499,23 +551,13 @@
   const localLoginLogsKey = 'apblm_login_logs_backup';
 
   function getLocalData(key, fallback = []) {
-    try {
-      return JSON.parse(localStorage.getItem(key)) || fallback;
-    } catch (e) { return fallback; }
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
   }
-
   function setLocalData(key, data) {
-    try {
-      localStorage.setItem(key, JSON.stringify(data));
-    } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
   }
-
   function getCustomUsers() { return getLocalData(localUsersKey, []); }
-  function saveCustomUser(u) {
-    const list = getCustomUsers();
-    list.push(u);
-    setLocalData(localUsersKey, list);
-  }
+  function saveCustomUser(u) { const list = getCustomUsers(); list.push(u); setLocalData(localUsersKey, list); }
   function getSavedSession() { return getLocalData(localSessionKey, null); }
   function setSavedSession(user) {
     try {
@@ -537,8 +579,11 @@
     friends: [],
     friendRequests: [],
     messages: [],
+    rooms: [],
+    roomMessages: [],
     activeChatPartnerId: null,
-    chatHubTab: 'friends',
+    activeRoomId: null,
+    chatHubTab: 'friends', // 'friends' | 'rooms' | 'requests'
     friendSearchQuery: '',
     cat: '전체',
     sort: 'new',
@@ -550,7 +595,6 @@
     authMode: 'login',
     selectedColor: '#B3362A',
     customAvatarDataUrl: null,
-    postAttachments: [],
     syncError: ''
   };
 
@@ -628,26 +672,16 @@
       language: navigator.language || '',
       loggedAt: Date.now()
     };
-
     const backup = [entry, ...getLocalData(localLoginLogsKey, [])].slice(0, 300);
     setLocalData(localLoginLogsKey, backup);
-
     if (isAdmin() && !state.loginLogs.some(l => l.id === entry.id)) {
       state.loginLogs = [entry, ...state.loginLogs];
     }
-
     if (useOnlineFirebase && db) {
-      try {
-        await addDoc(getPublicColl('login_logs'), entry);
-      } catch (err) {
-        console.warn('Firestore login_logs 기록 실패 (로컬 백업 유지):', err);
-      }
+      try { await addDoc(getPublicColl('login_logs'), entry); }
+      catch (err) { console.warn('Firestore login_logs 기록 실패 (로컬 백업 유지):', err); }
     }
-
-    if (isAdmin()) {
-      renderAuthBar();
-      renderLoginLogsModal();
-    }
+    if (isAdmin()) { renderAuthBar(); renderLoginLogsModal(); }
   }
 
   const IC = {
@@ -728,23 +762,15 @@
   function renderSyncError() {
     const el = $('sync-error');
     if (!el) return;
-    if (state.syncError) {
-      el.textContent = state.syncError;
-      el.hidden = false;
-    } else {
-      el.hidden = true;
-    }
+    if (state.syncError) { el.textContent = state.syncError; el.hidden = false; }
+    else { el.hidden = true; }
   }
 
-  function skel() {
-    return h('div', { class: 'skel' }, h('i'), h('i'), h('i'));
-  }
+  function skel() { return h('div', { class: 'skel' }, h('i'), h('i'), h('i')); }
 
+  // ---- Login Logs Modal (Admin) ----
   function openLoginLogsModal() {
-    if (!isAdmin()) {
-      say('관리자만 접근할 수 있습니다.');
-      return;
-    }
+    if (!isAdmin()) { say('관리자만 접근할 수 있습니다.'); return; }
     $('login-logs-modal')?.classList.remove('hidden');
     renderLoginLogsModal();
   }
@@ -755,14 +781,10 @@
     if (!tbody || !isAdmin()) return;
 
     const merged = new Map();
-    [...getLocalData(localLoginLogsKey, []), ...state.loginLogs].forEach(item => {
-      if (item?.id) merged.set(item.id, item);
-    });
+    [...getLocalData(localLoginLogsKey, []), ...state.loginLogs].forEach(item => { if (item?.id) merged.set(item.id, item); });
     let list = Array.from(merged.values()).sort((a, b) => (b.loggedAt || 0) - (a.loggedAt || 0));
 
-    if (state.logFilter !== 'all') {
-      list = list.filter(l => l.status === state.logFilter);
-    }
+    if (state.logFilter !== 'all') list = list.filter(l => l.status === state.logFilter);
     const q = state.logQuery.trim().toLowerCase();
     if (q) {
       list = list.filter(l =>
@@ -784,25 +806,21 @@
     };
 
     if (list.length === 0) {
-      tbody.replaceChildren(
-        h('tr', null, h('td', { colspan: '6', class: 'p-6 text-center text-[var(--muted)]' }, '표시할 로그인 로그가 없습니다.'))
-      );
+      tbody.replaceChildren(h('tr', null, h('td', { colspan: '6', class: 'p-6 text-center text-[var(--muted)]' }, '표시할 로그인 로그가 없습니다.')));
       return;
     }
 
-    tbody.replaceChildren(
-      ...list.map(item => {
-        const [label, cls] = badgeMap[item.status] || [item.status, 'bg-[var(--surface-2)]'];
-        return h('tr', { class: 'hover:bg-[var(--surface-2)]/60' },
-          h('td', { class: 'p-2.5 whitespace-nowrap font-mono' }, formatLogTime(item.loggedAt)),
-          h('td', { class: 'p-2.5 whitespace-nowrap' }, h('span', { class: `px-2 py-0.5 rounded-full font-bold ${cls}` }, label)),
-          h('td', { class: 'p-2.5 font-mono' }, item.email || '-'),
-          h('td', { class: 'p-2.5' }, item.displayName || '-'),
-          h('td', { class: 'p-2.5 text-[var(--muted)]' }, item.reason || '-'),
-          h('td', { class: 'p-2.5 text-[var(--muted)] max-w-[220px] truncate', title: item.userAgent || '' }, `${item.platform || '-'} · ${item.language || '-'}`)
-        );
-      })
-    );
+    tbody.replaceChildren(...list.map(item => {
+      const [label, cls] = badgeMap[item.status] || [item.status, 'bg-[var(--surface-2)]'];
+      return h('tr', { class: 'hover:bg-[var(--surface-2)]/60' },
+        h('td', { class: 'p-2.5 whitespace-nowrap font-mono' }, formatLogTime(item.loggedAt)),
+        h('td', { class: 'p-2.5 whitespace-nowrap' }, h('span', { class: `px-2 py-0.5 rounded-full font-bold ${cls}` }, label)),
+        h('td', { class: 'p-2.5 font-mono' }, item.email || '-'),
+        h('td', { class: 'p-2.5' }, item.displayName || '-'),
+        h('td', { class: 'p-2.5 text-[var(--muted)]' }, item.reason || '-'),
+        h('td', { class: 'p-2.5 text-[var(--muted)] max-w-[220px] truncate', title: item.userAgent || '' }, `${item.platform || '-'} · ${item.language || '-'}`)
+      );
+    }));
   }
 
   function initLoginLogsModal() {
@@ -812,20 +830,17 @@
     $('login-logs-export')?.addEventListener('click', () => {
       if (!isAdmin()) return;
       const merged = new Map();
-      [...getLocalData(localLoginLogsKey, []), ...state.loginLogs].forEach(item => {
-        if (item?.id) merged.set(item.id, item);
-      });
+      [...getLocalData(localLoginLogsKey, []), ...state.loginLogs].forEach(item => { if (item?.id) merged.set(item.id, item); });
       const exportList = Array.from(merged.values()).sort((a, b) => (b.loggedAt || 0) - (a.loggedAt || 0));
       const blob = new Blob([JSON.stringify(exportList, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `apblm-login-logs-${Date.now()}.json`;
-      a.click();
+      a.href = url; a.download = `apblm-login-logs-${Date.now()}.json`; a.click();
       URL.revokeObjectURL(url);
     });
   }
 
+  // ---- Auth Modal ----
   function openAuthModal(mode = 'login') {
     state.authMode = mode;
     const isSignup = mode === 'signup';
@@ -839,7 +854,6 @@
     $('auth-form').reset();
     $('auth-modal').classList.remove('hidden');
   }
-
   function closeAuthModal() { $('auth-modal')?.classList.add('hidden'); }
   function showAuthError(msg) {
     const errEl = $('auth-error');
@@ -856,18 +870,12 @@
     const floatBtn = $('floating-chat-btn');
 
     const logsBtn = isAdmin()
-      ? h('button', {
-          type: 'button',
-          class: 'btn-secondary text-xs px-3 py-1.5',
-          on: { click: openLoginLogsModal }
-        }, `로그인 로그 (${state.loginLogs.length})`)
+      ? h('button', { type: 'button', class: 'btn-secondary text-xs px-3 py-1.5', on: { click: openLoginLogsModal } }, `로그인 로그 (${state.loginLogs.length})`)
       : null;
 
     if (isLogged && currentUid) {
       if (floatBtn) floatBtn.classList.remove('hidden');
-      const name = getCurrentUserName();
-      const info = getUserInfo(currentUid, name);
-
+      const info = getUserInfo(currentUid, getCurrentUserName());
       bar.appendChild(
         h('div', { class: 'flex items-center gap-2 flex-wrap' },
           logsBtn,
@@ -891,13 +899,7 @@
                 setSavedSession(null);
                 $('login-logs-modal')?.classList.add('hidden');
                 syncLoginLogsSubscription();
-                await recordLoginLog({
-                  status: 'logout',
-                  uid: prevUser?.uid || null,
-                  email: prevUser?.email || '',
-                  displayName: prevUser?.displayName || '',
-                  reason: '사용자 로그아웃'
-                });
+                await recordLoginLog({ status: 'logout', uid: prevUser?.uid || null, email: prevUser?.email || '', displayName: prevUser?.displayName || '', reason: '사용자 로그아웃' });
                 say('로그아웃되었습니다.');
                 render();
               }
@@ -917,11 +919,11 @@
     }
   }
 
+  // ---- Boards & Posts ----
   function renderBoards() {
     const list = $('boards');
     if (!list) return;
     list.innerHTML = '';
-
     const counts = {};
     state.posts.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
 
@@ -931,14 +933,9 @@
       list.appendChild(
         h('li', null,
           h('button', {
-            type: 'button',
-            class: 'board-btn',
-            'aria-current': String(isSelected),
+            type: 'button', class: 'board-btn', 'aria-current': String(isSelected),
             on: { click: () => { state.cat = cat.id; render(); } }
-          },
-            h('span', { class: 'b-name' }, cat.id),
-            h('span', { class: 'b-count' }, String(count))
-          )
+          }, h('span', { class: 'b-name' }, cat.id), h('span', { class: 'b-count' }, String(count)))
         )
       );
     });
@@ -963,9 +960,7 @@
     const currentCat = CAT_IDS.includes(state.cat) ? state.cat : CATS[0].id;
     comp.replaceChildren(
       h('div', { class: 'flex gap-2 items-center' },
-        h('select', { id: 'f-cat', class: 'field' },
-          CATS.map(c => h('option', { value: c.id, selected: c.id === currentCat }, c.id))
-        ),
+        h('select', { id: 'f-cat', class: 'field' }, CATS.map(c => h('option', { value: c.id, selected: c.id === currentCat }, c.id))),
         h('span', { class: 'text-xs text-[var(--muted)]' }, `작성자: ${getCurrentUserName()}`)
       ),
       h('input', { id: 'f-title', class: 'field', type: 'text', placeholder: '제목을 입력하세요', maxlength: '100' }),
@@ -983,134 +978,77 @@
     const title = titleEl ? titleEl.value.trim() : '';
     const body = bodyEl ? bodyEl.value.trim() : '';
     const category = catEl ? catEl.value : CATS[0].id;
-
-    if (!title || !body) {
-      say('제목과 내용을 모두 입력해 주세요.');
-      return;
-    }
+    if (!title || !body) { say('제목과 내용을 모두 입력해 주세요.'); return; }
 
     try {
       const activeUser = await ensureFirebaseAuth();
       const activeUid = activeUser ? activeUser.uid : 'anon';
       const postData = {
-        id: 'post_' + Date.now(),
-        title,
-        body,
-        category,
-        authorId: activeUid,
-        userId: activeUid,
-        customAuthorId: getCurrentUserUid(),
-        authorName: getCurrentUserName(),
+        id: 'post_' + Date.now(), title, body, category,
+        authorId: activeUid, userId: activeUid,
+        customAuthorId: getCurrentUserUid(), authorName: getCurrentUserName(),
         createdAt: Date.now()
       };
-
       if (useOnlineFirebase && db) await addDoc(getPublicColl('posts'), postData);
       else state.posts.unshift(postData);
-
       if (titleEl) titleEl.value = '';
       if (bodyEl) bodyEl.value = '';
       say('게시글이 성공적으로 등록되었습니다.');
       render();
-    } catch (err) {
-      console.error('Post Creation Error:', err);
-      say('게시글 등록 중 오류가 발생했습니다.');
-    }
+    } catch (err) { console.error(err); say('게시글 등록 중 오류가 발생했습니다.'); }
   }
 
   async function deletePost(postId) {
     if (state.confirmDel !== postId) {
-      state.confirmDel = postId;
-      render();
-      setTimeout(() => {
-        if (state.confirmDel === postId) {
-          state.confirmDel = null;
-          render();
-        }
-      }, 3000);
+      state.confirmDel = postId; render();
+      setTimeout(() => { if (state.confirmDel === postId) { state.confirmDel = null; render(); } }, 3000);
       return;
     }
-
-    try {
-      if (useOnlineFirebase && db) deleteDoc(getPublicDoc('posts', postId)).catch(e => console.warn(e));
-    } finally {
-      state.posts = state.posts.filter(p => p.id !== postId);
-      state.confirmDel = null;
-      say('게시글이 삭제되었습니다.');
-      render();
-    }
+    try { if (useOnlineFirebase && db) deleteDoc(getPublicDoc('posts', postId)).catch(e => console.warn(e)); }
+    finally { state.posts = state.posts.filter(p => p.id !== postId); state.confirmDel = null; say('게시글이 삭제되었습니다.'); render(); }
   }
 
   async function toggleLike(postId) {
     const myUid = getCurrentUserUid();
     if (!myUid) { openAuthModal('login'); return; }
-
     try {
       const activeUser = await ensureFirebaseAuth();
       const activeUid = activeUser ? activeUser.uid : 'anon';
-      const existing = state.likes.find(l =>
-        l.postId === postId &&
-        ((l.userId === activeUid) || (l.authorId === activeUid) || (l.customUserId === myUid))
-      );
-
+      const existing = state.likes.find(l => l.postId === postId && ((l.userId === activeUid) || (l.authorId === activeUid) || (l.customUserId === myUid)));
       if (existing) {
         if (useOnlineFirebase && db) await deleteDoc(getPublicDoc('likes', existing.id));
         else state.likes = state.likes.filter(l => l.id !== existing.id);
       } else {
-        const likeData = {
-          id: 'like_' + Date.now(),
-          postId,
-          authorId: activeUid,
-          userId: activeUid,
-          customUserId: myUid,
-          createdAt: Date.now()
-        };
+        const likeData = { id: 'like_' + Date.now(), postId, authorId: activeUid, userId: activeUid, customUserId: myUid, createdAt: Date.now() };
         if (useOnlineFirebase && db) await addDoc(getPublicColl('likes'), likeData);
         else state.likes.push(likeData);
       }
       render();
-    } catch (err) {
-      console.error(err);
-      say('좋아요 처리 중 오류가 발생했습니다.');
-    }
+    } catch (err) { console.error(err); say('좋아요 처리 중 오류가 발생했습니다.'); }
   }
 
   async function sendComment(postId) {
     const text = (state.drafts[postId] || '').trim();
     if (!text) return;
-
     try {
       const activeUser = await ensureFirebaseAuth();
       const activeUid = activeUser ? activeUser.uid : 'anon';
       const commentData = {
-        id: 'cmt_' + Date.now(),
-        postId,
-        body: text,
-        authorId: activeUid,
-        userId: activeUid,
-        customAuthorId: getCurrentUserUid(),
-        authorName: getCurrentUserName(),
+        id: 'cmt_' + Date.now(), postId, body: text,
+        authorId: activeUid, userId: activeUid,
+        customAuthorId: getCurrentUserUid(), authorName: getCurrentUserName(),
         createdAt: Date.now()
       };
-
       if (useOnlineFirebase && db) await addDoc(getPublicColl('comments'), commentData);
       else state.comments.push(commentData);
-
       state.drafts[postId] = '';
       render();
-    } catch (err) {
-      console.error(err);
-      say('댓글 등록 중 오류가 발생했습니다.');
-    }
+    } catch (err) { console.error(err); say('댓글 등록 중 오류가 발생했습니다.'); }
   }
 
   async function deleteComment(commentId) {
-    try {
-      if (useOnlineFirebase && db) deleteDoc(getPublicDoc('comments', commentId)).catch(e => console.warn(e));
-    } finally {
-      state.comments = state.comments.filter(c => c.id !== commentId);
-      say('댓글이 삭제되었습니다.');
-      render();
-    }
+    try { if (useOnlineFirebase && db) deleteDoc(getPublicDoc('comments', commentId)).catch(e => console.warn(e)); }
+    finally { state.comments = state.comments.filter(c => c.id !== commentId); say('댓글이 삭제되었습니다.'); render(); }
   }
 
   function renderUserActionMenu(authorUid) {
@@ -1133,13 +1071,13 @@
     );
   }
 
+  // ---- Friends & Direct Chat ----
   async function sendFriendRequest(targetUid) {
     const myUid = getCurrentUserUid();
     if (!myUid) { openAuthModal('login'); return; }
     if (targetUid === myUid) { say('자기 자신에게는 친구 신청할 수 없습니다.'); return; }
     if (state.friendRequests.some(r => (r.fromUid === myUid && r.toUid === targetUid) || (r.fromUid === targetUid && r.toUid === myUid))) {
-      say('이미 친구 신청이 전송되었거나 대기 중입니다.');
-      return;
+      say('이미 친구 신청이 전송되었거나 대기 중입니다.'); return;
     }
     const reqData = { id: 'freq_' + Date.now(), fromUid: myUid, toUid: targetUid, status: 'pending', createdAt: Date.now() };
     if (useOnlineFirebase && db) await addDoc(getPublicColl('friendRequests'), reqData);
@@ -1170,14 +1108,227 @@
   }
 
   function startDirectChat(partnerUid) {
+    state.activeRoomId = null;
     state.activeChatPartnerId = partnerUid;
     $('friends-chat-modal')?.classList.remove('hidden');
     renderFriendsAndChatHub();
   }
 
+  // ---- Group Rooms / Channels (Telegram-style) ----
+  function generateInviteCode() {
+    return Math.random().toString(36).slice(2, 8).toUpperCase();
+  }
+
+  function openCreateRoomModal() {
+    if (!state.customSessionUser) { openAuthModal('login'); return; }
+    $('create-room-form')?.reset();
+    $('create-room-modal')?.classList.remove('hidden');
+  }
+
+  async function createRoom(e) {
+    e.preventDefault();
+    const myUid = getCurrentUserUid();
+    if (!myUid) { openAuthModal('login'); return; }
+    const name = $('room-name-input').value.trim();
+    const desc = $('room-desc-input').value.trim();
+    const type = $('room-type-input').value; // 'group' | 'channel'
+    const visibility = $('room-visibility-input').value; // 'public' | 'private'
+    if (!name) return;
+
+    const roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const inviteCode = generateInviteCode();
+    const roomData = {
+      id: roomId,
+      name,
+      desc,
+      type,
+      visibility,
+      inviteCode,
+      ownerId: myUid,
+      members: [myUid],
+      pinnedMessage: '',
+      createdAt: Date.now()
+    };
+
+    try {
+      if (useOnlineFirebase && db) await setDoc(getPublicDoc('rooms', roomId), roomData);
+      else state.rooms.unshift(roomData);
+      state.chatHubTab = 'rooms';
+      state.activeChatPartnerId = null;
+      state.activeRoomId = roomId;
+      $('create-room-modal')?.classList.add('hidden');
+      $('friends-chat-modal')?.classList.remove('hidden');
+      say(`'${name}' 방이 생성되었습니다! 초대코드: ${inviteCode}`);
+      renderFriendsAndChatHub();
+    } catch (err) {
+      console.error(err);
+      say('방 생성 중 오류가 발생했습니다.');
+    }
+  }
+
+  async function joinRoomById(roomId) {
+    const myUid = getCurrentUserUid();
+    if (!myUid) { openAuthModal('login'); return; }
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room) { say('존재하지 않는 방입니다.'); return; }
+    const members = Array.isArray(room.members) ? room.members : [];
+    if (!members.includes(myUid)) {
+      const updated = { ...room, members: [...members, myUid] };
+      if (useOnlineFirebase && db) await setDoc(getPublicDoc('rooms', room.id), updated);
+      else Object.assign(room, updated);
+      say(`'${room.name}' 방에 입장했습니다.`);
+    }
+    state.chatHubTab = 'rooms';
+    state.activeChatPartnerId = null;
+    state.activeRoomId = room.id;
+    $('friends-chat-modal')?.classList.remove('hidden');
+    renderFriendsAndChatHub();
+  }
+
+  async function promptJoinByCode() {
+    if (!state.customSessionUser) { openAuthModal('login'); return; }
+    const input = window.prompt('입장할 방의 초대 코드(6자리)를 입력하세요:');
+    if (!input) return;
+    const code = input.trim().toUpperCase();
+    const room = state.rooms.find(r => (r.inviteCode || '').toUpperCase() === code || r.id === input.trim());
+    if (!room) { say('일치하는 초대 코드의 방을 찾을 수 없습니다.'); return; }
+    await joinRoomById(room.id);
+  }
+
+  async function leaveRoom(roomId) {
+    const myUid = getCurrentUserUid();
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!myUid || !room) return;
+    if (room.ownerId === myUid) { say('방장은 나갈 수 없습니다. [방 정보]에서 방을 삭제하세요.'); return; }
+    const updated = { ...room, members: (room.members || []).filter(id => id !== myUid) };
+    if (useOnlineFirebase && db) await setDoc(getPublicDoc('rooms', room.id), updated);
+    else Object.assign(room, updated);
+    if (state.activeRoomId === roomId) state.activeRoomId = null;
+    $('room-info-modal')?.classList.add('hidden');
+    say(`'${room.name}' 방에서 나갔습니다.`);
+    renderFriendsAndChatHub();
+  }
+
+  async function kickMember(roomId, targetUid) {
+    const myUid = getCurrentUserUid();
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room || room.ownerId !== myUid || targetUid === myUid) return;
+    const updated = { ...room, members: (room.members || []).filter(id => id !== targetUid) };
+    if (useOnlineFirebase && db) await setDoc(getPublicDoc('rooms', room.id), updated);
+    else Object.assign(room, updated);
+    say('멤버를 추방했습니다.');
+    openRoomInfoModal(roomId);
+  }
+
+  async function updateRoomPinned(roomId, text) {
+    const myUid = getCurrentUserUid();
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room || room.ownerId !== myUid) return;
+    const updated = { ...room, pinnedMessage: text.trim() };
+    if (useOnlineFirebase && db) await setDoc(getPublicDoc('rooms', room.id), updated);
+    else Object.assign(room, updated);
+    say('고정 공지가 업데이트되었습니다.');
+    renderActiveChatWindow();
+    openRoomInfoModal(roomId);
+  }
+
+  async function deleteRoom(roomId) {
+    const myUid = getCurrentUserUid();
+    const room = state.rooms.find(r => r.id === roomId);
+    if (!room || room.ownerId !== myUid) return;
+    if (!window.confirm(`'${room.name}' 방을 정말 삭제하시겠습니까?`)) return;
+    if (useOnlineFirebase && db) await deleteDoc(getPublicDoc('rooms', room.id)).catch(() => {});
+    state.rooms = state.rooms.filter(r => r.id !== roomId);
+    if (state.activeRoomId === roomId) state.activeRoomId = null;
+    $('room-info-modal')?.classList.add('hidden');
+    say('방이 삭제되었습니다.');
+    renderFriendsAndChatHub();
+  }
+
+  function openRoomInfoModal(roomId) {
+    const room = state.rooms.find(r => r.id === roomId);
+    const content = $('room-info-content');
+    const myUid = getCurrentUserUid();
+    if (!room || !content) return;
+    const isOwner = room.ownerId === myUid;
+    const inviteLink = `${location.origin}${location.pathname}#room=${room.inviteCode}`;
+    const members = Array.isArray(room.members) ? room.members : [];
+
+    content.replaceChildren(
+      h('div', null,
+        h('div', { class: 'flex items-center gap-2 mb-1' },
+          h('span', { class: 'chip' }, room.type === 'channel' ? '공지채널' : '단톡방'),
+          h('span', { class: 'text-xs text-[var(--muted)]' }, room.visibility === 'private' ? '비공개' : '공개')
+        ),
+        h('h3', { class: 'font-display text-2xl' }, room.name),
+        h('p', { class: 'text-xs text-[var(--muted)] mt-1' }, room.desc || '소개가 없습니다.')
+      ),
+      h('div', { class: 'p-3 rounded-xl bg-[var(--surface-2)] space-y-1.5 text-xs' },
+        h('div', { class: 'flex items-center justify-between gap-2' },
+          h('span', { class: 'font-bold' }, `초대 코드: ${room.inviteCode}`),
+          h('button', {
+            type: 'button', class: 'btn-secondary text-[11px] px-2.5 py-1',
+            on: {
+              click: () => {
+                navigator.clipboard?.writeText(inviteLink).catch(() => {});
+                say('초대 링크가 복사되었습니다.');
+              }
+            }
+          }, '링크 복사')
+        ),
+        h('p', { class: 'text-[10px] text-[var(--muted)] break-all' }, inviteLink)
+      ),
+      isOwner
+        ? h('div', { class: 'space-y-1.5' },
+            h('label', { class: 'block text-xs font-bold' }, '상단 고정 공지'),
+            h('div', { class: 'flex gap-1.5' },
+              h('input', { id: 'room-pin-input', class: 'field text-xs py-1.5 flex-1', value: room.pinnedMessage || '', placeholder: '방 상단에 고정할 공지 입력' }),
+              h('button', { type: 'button', class: 'btn text-xs px-3', on: { click: () => updateRoomPinned(room.id, $('room-pin-input').value) } }, '저장')
+            )
+          )
+        : null,
+      h('div', { class: 'space-y-2' },
+        h('h4', { class: 'text-xs font-bold' }, `참여 멤버 (${members.length}명)`),
+        h('div', { class: 'divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl max-h-[180px] overflow-y-auto' },
+          ...members.map(uid => {
+            const info = getUserInfo(uid);
+            const isMemberOwner = uid === room.ownerId;
+            return h('div', { class: 'p-2.5 flex items-center justify-between gap-2 text-xs' },
+              h('div', { class: 'flex items-center gap-2 min-w-0' },
+                h('img', { class: 'w-6 h-6 rounded-full object-cover', src: info.avatarUrl }),
+                h('span', { class: 'truncate font-medium' }, info.name),
+                isMemberOwner ? h('span', { class: 'text-[10px] bg-[var(--accent-soft)] text-[var(--accent-ink)] px-1.5 py-0.5 rounded' }, '방장') : null
+              ),
+              isOwner && !isMemberOwner
+                ? h('button', { type: 'button', class: 'text-[11px] text-red-500 hover:underline', on: { click: () => kickMember(room.id, uid) } }, '추방')
+                : null
+            );
+          })
+        )
+      ),
+      h('div', { class: 'flex justify-end gap-2 pt-2' },
+        isOwner
+          ? h('button', { type: 'button', class: 'btn-secondary text-xs text-red-500 px-3 py-1.5', on: { click: () => deleteRoom(room.id) } }, '방 삭제')
+          : h('button', { type: 'button', class: 'btn-secondary text-xs px-3 py-1.5', on: { click: () => leaveRoom(room.id) } }, '방 나가기')
+      )
+    );
+
+    $('room-info-modal')?.classList.remove('hidden');
+  }
+
+  function getVisibleRooms() {
+    const myUid = getCurrentUserUid();
+    const q = state.friendSearchQuery.trim().toLowerCase();
+    return state.rooms
+      .filter(r => r.visibility === 'public' || (myUid && (r.members || []).includes(myUid)) || r.ownerId === myUid)
+      .filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.desc || '').toLowerCase().includes(q))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
   function renderFriendsAndChatHub() {
     const myUid = getCurrentUserUid();
     if (!myUid) return;
+
     const incomingReqs = state.friendRequests.filter(r => r.toUid === myUid && r.status === 'pending');
     ['req-count-badge', 'side-req-badge', 'left-req-count-badge'].forEach(id => {
       const el = $(id);
@@ -1187,35 +1338,53 @@
 
     const sidebarList = $('chat-sidebar-list');
     if (!sidebarList) return;
+
     if (state.chatHubTab === 'friends') {
       const myFriends = state.friends.filter(f => f.user1 === myUid || f.user2 === myUid);
       let displayList = Array.from(new Set(myFriends.map(f => f.user1 === myUid ? f.user2 : f.user1)));
       const q = state.friendSearchQuery.trim().toLowerCase();
       if (q) displayList = displayList.filter(uid => getUserInfo(uid).name.toLowerCase().includes(q));
       if (displayList.length === 0) {
-        sidebarList.replaceChildren(
-          h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, q ? '검색 결과가 없습니다.' : '아직 추가된 친구가 없습니다. 게시글의 작성자 옆 [친구추가] 버튼을 눌러보세요!')
-        );
+        sidebarList.replaceChildren(h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, q ? '검색 결과가 없습니다.' : '아직 추가된 친구가 없습니다. 게시글의 작성자 옆 [친구추가] 버튼을 눌러보세요!'));
       } else {
         sidebarList.replaceChildren(...displayList.map(fUid => {
           const info = getUserInfo(fUid);
+          const active = !state.activeRoomId && state.activeChatPartnerId === fUid;
           return h('div', {
-            class: `p-3 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--surface-2)] transition-colors ${state.activeChatPartnerId === fUid ? 'bg-[var(--surface-2)] font-bold' : ''}`,
-            on: { click: () => { state.activeChatPartnerId = fUid; renderFriendsAndChatHub(); } }
+            class: `p-3 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--surface-2)] transition-colors ${active ? 'bg-[var(--surface-2)] font-bold' : ''}`,
+            on: { click: () => { state.activeRoomId = null; state.activeChatPartnerId = fUid; renderFriendsAndChatHub(); } }
           },
             h('img', { class: 'w-8 h-8 rounded-full object-cover shadow-sm', src: info.avatarUrl }),
             h('div', { class: 'min-w-0 flex-1' },
               h('p', { class: 'text-xs truncate font-medium' }, info.name),
-              h('p', { class: 'text-[10px] text-[var(--muted)] truncate' }, '클릭하여 대화하기')
+              h('p', { class: 'text-[10px] text-[var(--muted)] truncate' }, '1:1 대화')
+            )
+          );
+        }));
+      }
+    } else if (state.chatHubTab === 'rooms') {
+      const rooms = getVisibleRooms();
+      if (rooms.length === 0) {
+        sidebarList.replaceChildren(h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, '열려있는 단톡방이 없습니다. [+ 방 만들기]로 새 방을 만들어보세요!'));
+      } else {
+        sidebarList.replaceChildren(...rooms.map(room => {
+          const active = state.activeRoomId === room.id;
+          const isMember = (room.members || []).includes(myUid);
+          return h('div', {
+            class: `p-3 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--surface-2)] transition-colors ${active ? 'bg-[var(--surface-2)] font-bold' : ''}`,
+            on: { click: () => { isMember ? (state.activeChatPartnerId = null, state.activeRoomId = room.id, renderFriendsAndChatHub()) : joinRoomById(room.id); } }
+          },
+            h('div', { class: 'w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)] flex items-center justify-center text-sm flex-none' }, room.type === 'channel' ? '📢' : '👥'),
+            h('div', { class: 'min-w-0 flex-1' },
+              h('p', { class: 'text-xs truncate font-medium' }, room.name),
+              h('p', { class: 'text-[10px] text-[var(--muted)] truncate' }, `${(room.members || []).length}명 · ${room.visibility === 'private' ? '비공개' : '공개'}${isMember ? '' : ' · 눌러서 입장'}`)
             )
           );
         }));
       }
     } else {
       if (incomingReqs.length === 0) {
-        sidebarList.replaceChildren(
-          h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, '받은 친구 신청이 없습니다.')
-        );
+        sidebarList.replaceChildren(h('div', { class: 'p-4 text-center text-xs text-[var(--muted)]' }, '받은 친구 신청이 없습니다.'));
       } else {
         sidebarList.replaceChildren(...incomingReqs.map(req => {
           const info = getUserInfo(req.fromUid);
@@ -1234,17 +1403,18 @@
 
   function renderLeftSidebarChatList(incomingReqs) {
     const listEl = $('side-chat-list');
+    const createBtn = $('side-create-room-btn');
     const myUid = getCurrentUserUid();
     if (!listEl || !myUid) return;
+    createBtn?.classList.toggle('hidden', state.chatHubTab !== 'rooms');
+
     if (state.chatHubTab === 'friends') {
       const myFriends = state.friends.filter(f => f.user1 === myUid || f.user2 === myUid);
       let displayList = Array.from(new Set(myFriends.map(f => f.user1 === myUid ? f.user2 : f.user1)));
       const q = state.friendSearchQuery.trim().toLowerCase();
       if (q) displayList = displayList.filter(uid => getUserInfo(uid).name.toLowerCase().includes(q));
       if (displayList.length === 0) {
-        listEl.replaceChildren(
-          h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '친구 목록이 비어있습니다.')
-        );
+        listEl.replaceChildren(h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '친구 목록이 비어있습니다.'));
       } else {
         listEl.replaceChildren(...displayList.map(fUid => {
           const info = getUserInfo(fUid);
@@ -1254,11 +1424,27 @@
           );
         }));
       }
+    } else if (state.chatHubTab === 'rooms') {
+      const rooms = getVisibleRooms();
+      if (rooms.length === 0) {
+        listEl.replaceChildren(h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '단톡방이 없습니다.'));
+      } else {
+        listEl.replaceChildren(...rooms.map(room => {
+          return h('div', {
+            class: 'p-2 flex items-center justify-between gap-2 hover:bg-[var(--surface-2)] cursor-pointer transition-colors',
+            on: { click: () => joinRoomById(room.id) }
+          },
+            h('div', { class: 'flex items-center gap-1.5 min-w-0' },
+              h('span', null, room.type === 'channel' ? '📢' : '👥'),
+              h('span', { class: 'truncate font-medium text-xs' }, room.name)
+            ),
+            h('span', { class: 'text-[10px] text-[var(--muted)] flex-none' }, `${(room.members || []).length}명`)
+          );
+        }));
+      }
     } else {
       if (incomingReqs.length === 0) {
-        listEl.replaceChildren(
-          h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '신청이 없습니다.')
-        );
+        listEl.replaceChildren(h('div', { class: 'p-3 text-center text-[11px] text-[var(--muted)]' }, '신청이 없습니다.'));
       } else {
         listEl.replaceChildren(...incomingReqs.map(req => {
           const info = getUserInfo(req.fromUid);
@@ -1276,32 +1462,97 @@
 
   function renderActiveChatWindow() {
     const partnerHeader = $('chat-partner-header');
+    const pinnedBar = $('room-pinned-bar');
     const msgBox = $('chat-messages-box');
     const sendForm = $('chat-send-form');
+    const readonlyBar = $('chat-readonly-bar');
     const myUid = getCurrentUserUid();
     if (!partnerHeader || !msgBox || !sendForm) return;
+
+    pinnedBar?.classList.add('hidden');
+    readonlyBar?.classList.add('hidden');
+
+    // 단톡방 / 채널 모드
+    if (state.activeRoomId) {
+      const room = state.rooms.find(r => r.id === state.activeRoomId);
+      if (!room) { state.activeRoomId = null; renderActiveChatWindow(); return; }
+      const isOwner = room.ownerId === myUid;
+      const canSend = room.type !== 'channel' || isOwner;
+
+      partnerHeader.replaceChildren(
+        h('div', { class: 'flex items-center gap-2 min-w-0' },
+          h('div', { class: 'w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)] flex items-center justify-center text-sm flex-none' }, room.type === 'channel' ? '📢' : '👥'),
+          h('div', { class: 'min-w-0' },
+            h('div', { class: 'font-bold text-sm truncate' }, room.name),
+            h('div', { class: 'text-[10px] text-[var(--muted)] truncate' }, `${(room.members || []).length}명 참여 · ${room.type === 'channel' ? '공지채널' : '단톡방'}`)
+          )
+        ),
+        h('button', {
+          type: 'button', class: 'btn-secondary text-xs px-2.5 py-1 flex-none',
+          on: { click: () => openRoomInfoModal(room.id) }
+        }, '방 정보/관리')
+      );
+
+      if (room.pinnedMessage && pinnedBar) {
+        pinnedBar.replaceChildren(h('span', { class: 'truncate' }, `📌 공지: ${room.pinnedMessage}`));
+        pinnedBar.classList.remove('hidden');
+      }
+
+      if (canSend) sendForm.classList.remove('hidden');
+      else { sendForm.classList.add('hidden'); readonlyBar?.classList.remove('hidden'); }
+
+      const roomMsgs = state.roomMessages
+        .filter(m => m.roomId === room.id)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      if (roomMsgs.length === 0) {
+        msgBox.replaceChildren(h('div', { class: 'text-center text-xs text-[var(--muted)] my-auto' }, `'${room.name}' 방의 첫 메시지를 남겨보세요! 👋`));
+      } else {
+        msgBox.replaceChildren(...roomMsgs.map(msg => {
+          const isMine = msg.senderId === myUid;
+          const senderInfo = getUserInfo(msg.senderId, msg.senderName);
+          return h('div', { class: `flex flex-col ${isMine ? 'items-end' : 'items-start'}` },
+            !isMine
+              ? h('div', { class: 'flex items-center gap-1.5 mb-0.5 px-1' },
+                  h('img', { class: 'w-4 h-4 rounded-full object-cover', src: senderInfo.avatarUrl }),
+                  h('span', { class: 'text-[10px] text-[var(--muted)] font-medium' }, senderInfo.name)
+                )
+              : null,
+            h('div', { class: `max-w-[75%] px-3.5 py-2 rounded-2xl text-xs whitespace-pre-wrap break-words ${isMine ? 'bg-[var(--accent)] text-white rounded-br-none' : 'bg-[var(--surface-2)] text-[var(--fg)] rounded-bl-none'}` }, msg.body),
+            h('span', { class: 'text-[9px] text-[var(--muted)] mt-1 px-1' }, ago(msg.createdAt))
+          );
+        }));
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+      return;
+    }
+
+    // 1:1 채팅 모드
     if (!state.activeChatPartnerId) {
-      partnerHeader.replaceChildren(h('span', { class: 'text-xs text-[var(--muted)]' }, '대화 상대를 선택해주세요'));
-      msgBox.replaceChildren(h('div', { class: 'text-center text-xs text-[var(--muted)] my-auto' }, '👈 왼쪽 목록에서 친구를 선택하여 채팅을 시작해보세요!'));
+      partnerHeader.replaceChildren(h('span', { class: 'text-xs text-[var(--muted)]' }, '대화 상대나 단톡방을 선택해주세요'));
+      msgBox.replaceChildren(h('div', { class: 'text-center text-xs text-[var(--muted)] my-auto' }, '👈 왼쪽 목록에서 친구 또는 단톡방을 선택하여 채팅을 시작해보세요!'));
       sendForm.classList.add('hidden');
       return;
     }
+
     const partnerInfo = getUserInfo(state.activeChatPartnerId);
     partnerHeader.replaceChildren(h('div', { class: 'flex items-center gap-2' }, h('img', { class: 'w-7 h-7 rounded-full object-cover shadow-sm', src: partnerInfo.avatarUrl }), h('span', { class: 'font-bold text-sm' }, partnerInfo.name)));
     sendForm.classList.remove('hidden');
-    const chatMsgs = state.messages.filter(m => (m.senderId === myUid && m.receiverId === state.activeChatPartnerId) || (m.senderId === state.activeChatPartnerId && m.receiverId === myUid)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+    const chatMsgs = state.messages
+      .filter(m => (m.senderId === myUid && m.receiverId === state.activeChatPartnerId) || (m.senderId === state.activeChatPartnerId && m.receiverId === myUid))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
     if (chatMsgs.length === 0) {
       msgBox.replaceChildren(h('div', { class: 'text-center text-xs text-[var(--muted)] my-auto' }, `${partnerInfo.name}님과의 메시지 내역이 없습니다. 첫 인사를 건네보세요! 👋`));
     } else {
-      msgBox.replaceChildren(
-        ...chatMsgs.map(msg => {
-          const isMine = msg.senderId === myUid;
-          return h('div', { class: `flex flex-col ${isMine ? 'items-end' : 'items-start'}` },
-            h('div', { class: `max-w-[75%] px-3.5 py-2 rounded-2xl text-xs ${isMine ? 'bg-[var(--accent)] text-white rounded-br-none' : 'bg-[var(--surface-2)] text-[var(--fg)] rounded-bl-none'}` }, msg.body),
-            h('span', { class: 'text-[9px] text-[var(--muted)] mt-1 px-1' }, ago(msg.createdAt))
-          );
-        })
-      );
+      msgBox.replaceChildren(...chatMsgs.map(msg => {
+        const isMine = msg.senderId === myUid;
+        return h('div', { class: `flex flex-col ${isMine ? 'items-end' : 'items-start'}` },
+          h('div', { class: `max-w-[75%] px-3.5 py-2 rounded-2xl text-xs whitespace-pre-wrap break-words ${isMine ? 'bg-[var(--accent)] text-white rounded-br-none' : 'bg-[var(--surface-2)] text-[var(--fg)] rounded-bl-none'}` }, msg.body),
+          h('span', { class: 'text-[9px] text-[var(--muted)] mt-1 px-1' }, ago(msg.createdAt))
+        );
+      }));
       msgBox.scrollTop = msgBox.scrollHeight;
     }
   }
@@ -1311,8 +1562,29 @@
     const input = $('chat-input-field');
     const text = input?.value.trim() || '';
     const myUid = getCurrentUserUid();
+    if (!text || !myUid) return;
+
+    if (state.activeRoomId) {
+      const room = state.rooms.find(r => r.id === state.activeRoomId);
+      if (!room) return;
+      if (room.type === 'channel' && room.ownerId !== myUid) { say('방장만 작성할 수 있는 공지 채널입니다.'); return; }
+      const msgData = {
+        id: 'rmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        roomId: room.id,
+        senderId: myUid,
+        senderName: getCurrentUserName(),
+        body: text,
+        createdAt: Date.now()
+      };
+      if (useOnlineFirebase && db) await addDoc(getPublicColl('roomMessages'), msgData);
+      else state.roomMessages.push(msgData);
+      input.value = '';
+      renderActiveChatWindow();
+      return;
+    }
+
     const partnerUid = state.activeChatPartnerId;
-    if (!text || !myUid || !partnerUid) return;
+    if (!partnerUid) return;
     const msgData = { id: 'msg_' + Date.now(), senderId: myUid, receiverId: partnerUid, body: text, createdAt: Date.now() };
     if (useOnlineFirebase && db) await addDoc(getPublicColl('messages'), msgData);
     else state.messages.push(msgData);
@@ -1321,45 +1593,48 @@
   }
 
   function initChatAndFriendsListeners() {
-    const floatBtn = $('floating-chat-btn');
-    const closeBtn = $('chat-hub-close');
-    const tabFriends = $('tab-friends-btn');
-    const tabReqs = $('tab-requests-btn');
-    const sideTabFriends = $('side-tab-friends');
-    const sideTabReqs = $('side-tab-requests');
-    const fSearchInput = $('friend-search-input');
-    const sideFSearchInput = $('side-friend-search');
-    const sendForm = $('chat-send-form');
-
-    floatBtn?.addEventListener('click', () => { $('friends-chat-modal')?.classList.remove('hidden'); renderFriendsAndChatHub(); });
-    closeBtn?.addEventListener('click', () => $('friends-chat-modal')?.classList.add('hidden'));
+    $('floating-chat-btn')?.addEventListener('click', () => { $('friends-chat-modal')?.classList.remove('hidden'); renderFriendsAndChatHub(); });
+    $('chat-hub-close')?.addEventListener('click', () => $('friends-chat-modal')?.classList.add('hidden'));
+    $('hub-create-room-btn')?.addEventListener('click', openCreateRoomModal);
+    $('side-create-room-btn')?.addEventListener('click', openCreateRoomModal);
+    $('hub-join-code-btn')?.addEventListener('click', promptJoinByCode);
+    $('create-room-close')?.addEventListener('click', () => $('create-room-modal')?.classList.add('hidden'));
+    $('create-room-cancel')?.addEventListener('click', () => $('create-room-modal')?.classList.add('hidden'));
+    $('create-room-form')?.addEventListener('submit', createRoom);
+    $('room-info-close')?.addEventListener('click', () => $('room-info-modal')?.classList.add('hidden'));
 
     const setTab = (tab) => {
       state.chatHubTab = tab;
-      const isFriends = tab === 'friends';
-      if (tabFriends) tabFriends.className = `flex-1 py-2.5 border-b-2 ${isFriends ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'}`;
-      if (tabReqs) tabReqs.className = `flex-1 py-2.5 border-b-2 ${!isFriends ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'} relative`;
-      if (sideTabFriends) sideTabFriends.className = `flex-1 py-2 border-b-2 ${isFriends ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'}`;
-      if (sideTabReqs) sideTabReqs.className = `flex-1 py-2 border-b-2 ${!isFriends ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'} relative`;
+      const cls = (active, extra = '') => `flex-1 py-2.5 border-b-2 ${active ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'} ${extra}`;
+      const sCls = (active, extra = '') => `flex-1 py-2 border-b-2 ${active ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-transparent text-[var(--muted)]'} ${extra}`;
+      $('tab-friends-btn') && ($('tab-friends-btn').className = cls(tab === 'friends'));
+      $('tab-rooms-btn') && ($('tab-rooms-btn').className = cls(tab === 'rooms'));
+      $('tab-requests-btn') && ($('tab-requests-btn').className = cls(tab === 'requests', 'relative'));
+      $('side-tab-friends') && ($('side-tab-friends').className = sCls(tab === 'friends'));
+      $('side-tab-rooms') && ($('side-tab-rooms').className = sCls(tab === 'rooms'));
+      $('side-tab-requests') && ($('side-tab-requests').className = sCls(tab === 'requests', 'relative'));
       renderFriendsAndChatHub();
     };
 
-    tabFriends?.addEventListener('click', () => setTab('friends'));
-    tabReqs?.addEventListener('click', () => setTab('requests'));
-    sideTabFriends?.addEventListener('click', () => setTab('friends'));
-    sideTabReqs?.addEventListener('click', () => setTab('requests'));
+    $('tab-friends-btn')?.addEventListener('click', () => setTab('friends'));
+    $('tab-rooms-btn')?.addEventListener('click', () => setTab('rooms'));
+    $('tab-requests-btn')?.addEventListener('click', () => setTab('requests'));
+    $('side-tab-friends')?.addEventListener('click', () => setTab('friends'));
+    $('side-tab-rooms')?.addEventListener('click', () => setTab('rooms'));
+    $('side-tab-requests')?.addEventListener('click', () => setTab('requests'));
 
     const onSearchInput = (e) => {
       state.friendSearchQuery = e.target.value;
-      if (fSearchInput) fSearchInput.value = e.target.value;
-      if (sideFSearchInput) sideFSearchInput.value = e.target.value;
+      if ($('friend-search-input')) $('friend-search-input').value = e.target.value;
+      if ($('side-friend-search')) $('side-friend-search').value = e.target.value;
       renderFriendsAndChatHub();
     };
-    fSearchInput?.addEventListener('input', onSearchInput);
-    sideFSearchInput?.addEventListener('input', onSearchInput);
-    sendForm?.addEventListener('submit', sendChatMessage);
+    $('friend-search-input')?.addEventListener('input', onSearchInput);
+    $('side-friend-search')?.addEventListener('input', onSearchInput);
+    $('chat-send-form')?.addEventListener('submit', sendChatMessage);
   }
 
+  // ---- Feed ----
   function renderFeed() {
     const container = $('feed');
     if (!container) return;
@@ -1376,9 +1651,7 @@
       : (b.createdAt || 0) - (a.createdAt || 0));
 
     if (posts.length === 0) {
-      container.replaceChildren(
-        h('div', { class: 'text-center py-12 bg-[var(--surface)] rounded-xl border border-[var(--line)] text-[var(--muted)]' }, q ? '검색된 게시글이 없습니다.' : '게시글이 아직 없습니다. 첫 글을 남겨보세요!')
-      );
+      container.replaceChildren(h('div', { class: 'text-center py-12 bg-[var(--surface)] rounded-xl border border-[var(--line)] text-[var(--muted)]' }, q ? '검색된 게시글이 없습니다.' : '게시글이 아직 없습니다. 첫 글을 남겨보세요!'));
     } else {
       container.replaceChildren(...posts.map(p => postCard(p, d)));
     }
@@ -1466,6 +1739,7 @@
     $('sort-hot')?.setAttribute('aria-pressed', String(state.sort === 'hot'));
   }
 
+  // ---- Profile Modal ----
   function openProfileModal() {
     const uid = getCurrentUserUid();
     if (!uid) return;
@@ -1478,7 +1752,6 @@
     renderColorPicker();
     $('profile-modal').classList.remove('hidden');
   }
-
   function closeProfileModal() { $('profile-modal')?.classList.add('hidden'); }
 
   function updateProfilePreview() {
@@ -1486,13 +1759,8 @@
     const img = $('profile-preview-avatar');
     const desc = $('avatar-mode-desc');
     if (img) {
-      if (state.customAvatarDataUrl) {
-        img.src = state.customAvatarDataUrl;
-        if (desc) desc.textContent = '직접 업로드한 사진으로 설정됩니다.';
-      } else {
-        img.src = avatarFor(nameVal, state.selectedColor);
-        if (desc) desc.textContent = '선택한 색상의 기본 아바타로 설정됩니다.';
-      }
+      if (state.customAvatarDataUrl) { img.src = state.customAvatarDataUrl; if (desc) desc.textContent = '직접 업로드한 사진으로 설정됩니다.'; }
+      else { img.src = avatarFor(nameVal, state.selectedColor); if (desc) desc.textContent = '선택한 색상의 기본 아바타로 설정됩니다.'; }
     }
     $('remove-custom-photo')?.classList.toggle('hidden', !state.customAvatarDataUrl);
   }
@@ -1519,19 +1787,12 @@
       setSavedSession(state.customSessionUser);
       const customUsers = getCustomUsers();
       const idx = customUsers.findIndex(u => u.uid === uid);
-      if (idx !== -1) {
-        customUsers[idx] = { ...customUsers[idx], displayName: name, avatarUrl, color: state.selectedColor };
-        setLocalData(localUsersKey, customUsers);
-      }
+      if (idx !== -1) { customUsers[idx] = { ...customUsers[idx], displayName: name, avatarUrl, color: state.selectedColor }; setLocalData(localUsersKey, customUsers); }
     }
     if (useOnlineFirebase && db) {
       try {
         const activeUser = await ensureFirebaseAuth();
-        await setDoc(getPublicDoc('profiles', uid), {
-          name, color: state.selectedColor, avatarUrl,
-          authorId: activeUser?.uid || 'anon', userId: activeUser?.uid || 'anon',
-          updatedAt: Date.now()
-        });
+        await setDoc(getPublicDoc('profiles', uid), { name, color: state.selectedColor, avatarUrl, authorId: activeUser?.uid || 'anon', userId: activeUser?.uid || 'anon', updatedAt: Date.now() });
       } catch (e) { console.error(e); }
     }
   }
@@ -1549,12 +1810,7 @@
       reader.onload = evt => { state.customAvatarDataUrl = evt.target.result; updateProfilePreview(); renderColorPicker(); };
       reader.readAsDataURL(file);
     });
-    $('remove-custom-photo')?.addEventListener('click', () => {
-      state.customAvatarDataUrl = null;
-      if (fileInput) fileInput.value = '';
-      updateProfilePreview();
-      renderColorPicker();
-    });
+    $('remove-custom-photo')?.addEventListener('click', () => { state.customAvatarDataUrl = null; if (fileInput) fileInput.value = ''; updateProfilePreview(); renderColorPicker(); });
     $('profile-form')?.addEventListener('submit', async e => {
       e.preventDefault();
       const uid = getCurrentUserUid();
@@ -1567,16 +1823,14 @@
     });
   }
 
+  // ---- Firestore Realtime ----
   function syncLoginLogsSubscription() {
     if (!useOnlineFirebase || !db) return;
     if (isAdmin()) {
       if (!unsubLoginLogs) {
         unsubLoginLogs = onSnapshot(getPublicColl('login_logs'), snap => {
-          const list = [];
-          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-          state.loginLogs = list;
-          renderAuthBar();
-          renderLoginLogsModal();
+          const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          state.loginLogs = list; renderAuthBar(); renderLoginLogsModal();
         }, err => {
           console.warn('login_logs 구독 오류:', err);
           state.syncError = `로그인 로그 읽기 오류(${err.code || 'firestore'}): Firebase Rules를 확인하세요.`;
@@ -1600,54 +1854,58 @@
     };
 
     onSnapshot(getPublicColl('profiles'), snap => {
-      const map = {};
-      snap.forEach(d => { map[d.id] = d.data(); });
-      state.profileMap = map;
-      scheduleRender();
+      const map = {}; snap.forEach(d => { map[d.id] = d.data(); });
+      state.profileMap = map; scheduleRender();
     }, handleErr('profiles'));
 
     onSnapshot(getPublicColl('posts'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.posts = list;
-      state.postsLoaded = true;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.posts = list; state.postsLoaded = true; scheduleRender();
     }, handleErr('posts'));
 
     onSnapshot(getPublicColl('comments'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.comments = list;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.comments = list; scheduleRender();
     }, handleErr('comments'));
 
     onSnapshot(getPublicColl('likes'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.likes = list;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.likes = list; scheduleRender();
     }, handleErr('likes'));
 
     onSnapshot(getPublicColl('friends'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.friends = list;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.friends = list; scheduleRender();
     }, handleErr('friends'));
 
     onSnapshot(getPublicColl('friendRequests'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.friendRequests = list;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.friendRequests = list; scheduleRender();
     }, handleErr('friendRequests'));
 
     onSnapshot(getPublicColl('messages'), snap => {
-      const list = [];
-      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      state.messages = list;
-      scheduleRender();
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.messages = list; scheduleRender();
     }, handleErr('messages'));
+
+    onSnapshot(getPublicColl('rooms'), snap => {
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.rooms = list;
+      if (location.hash.startsWith('#room=') && state.customSessionUser) {
+        const code = location.hash.replace('#room=', '').trim().toUpperCase();
+        const found = list.find(r => (r.inviteCode || '').toUpperCase() === code);
+        if (found) {
+          history.replaceState(null, '', location.pathname + location.search);
+          joinRoomById(found.id);
+        }
+      }
+      scheduleRender();
+    }, handleErr('rooms'));
+
+    onSnapshot(getPublicColl('roomMessages'), snap => {
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.roomMessages = list; scheduleRender();
+    }, handleErr('roomMessages'));
 
     syncLoginLogsSubscription();
   }
@@ -1656,13 +1914,7 @@
     if (state.customSessionUser) {
       const u = state.customSessionUser;
       state.profileMap[u.uid] = { name: u.displayName, color: u.color || '#B3362A', avatarUrl: u.avatarUrl };
-      recordLoginLog({
-        status: 'session_restore',
-        uid: u.uid,
-        email: u.email,
-        displayName: u.displayName,
-        reason: '저장된 세션 복원'
-      });
+      recordLoginLog({ status: 'session_restore', uid: u.uid, email: u.email, displayName: u.displayName, reason: '저장된 세션 복원' });
     }
 
     if (useOnlineFirebase && auth) {
